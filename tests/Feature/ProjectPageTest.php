@@ -28,12 +28,16 @@ class ProjectPageTest extends TestCase
             ->assertNotFound();
     }
 
-    public function test_home_project_cards_link_to_their_detail_pages(): void
+    public function test_home_project_cards_link_only_to_featured_projects(): void
     {
         $response = $this->get(route('home'));
 
-        foreach (config('portfolio.projects') as $project) {
-            $response->assertSee(route('projects.show', $project['slug']), false);
+        foreach (collect(config('portfolio.projects'))->where('featured', true) as $project) {
+            $response->assertSee('href="'.route('projects.show', $project['slug']).'"', false);
+        }
+
+        foreach (collect(config('portfolio.projects'))->where('featured', false) as $project) {
+            $response->assertDontSee('href="'.route('projects.show', $project['slug']).'"', false);
         }
     }
 }

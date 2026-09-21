@@ -1,18 +1,18 @@
 @php
-    $projects = config('portfolio.projects', []);
+    $projects = collect(config('portfolio.projects', []))->where('featured', true);
 @endphp
 
 <section id="proyectos" class="section-space scroll-mt-20">
     <div class="container-page">
-        <x-ui.section-heading eyebrow="Trabajo seleccionado">
-            Proyectos
+        <x-ui.section-heading eyebrow="Sistemas seleccionados">
+            Soluciones que operan con procesos reales
 
             <x-slot:description>
-                Sistemas profesionales y proyectos personales construidos para resolver necesidades operativas concretas.
+                Tres proyectos recientes donde backend, integridad de datos, evolución segura e integración entre sistemas son parte central de la solución.
             </x-slot:description>
         </x-ui.section-heading>
 
-        <div class="mt-12 grid gap-6 md:grid-cols-2">
+        <div class="mt-12 grid gap-6 md:grid-cols-2 xl:grid-cols-3">
             @foreach ($projects as $project)
                 <x-ui.project-card
                     :name="$project['name']"
