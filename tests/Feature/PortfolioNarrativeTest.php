@@ -37,6 +37,39 @@ class PortfolioNarrativeTest extends TestCase
         }
     }
 
+    public function test_profile_photo_is_optional_and_uses_the_configured_public_path(): void
+    {
+        $photo = config('portfolio.profile.photo');
+
+        $this->assertSame('images/profile/felipe-gonzalez.webp', $photo['path']);
+        $this->assertSame('Felipe A. Gonzalez', $photo['alt']);
+
+        $response = $this->get(route('home'))->assertOk();
+
+        if (is_file(public_path($photo['path']))) {
+            $response
+                ->assertSee('data-profile-photo', false)
+                ->assertSee('src="'.asset($photo['path']).'"', false)
+                ->assertSee('alt="Felipe A. Gonzalez"', false);
+        } else {
+            $response->assertDontSee('data-profile-photo', false);
+        }
+    }
+
+    public function test_experience_timeline_is_ordered_from_present_to_past(): void
+    {
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('Mi trayectoria ha evolucionado desde soporte e infraestructura hacia desarrollo backend, arquitectura e integración de sistemas.')
+            ->assertSeeInOrder([
+                '2025–Actualidad',
+                '2019–2025',
+                'Gobierno del Estado de Michoacán',
+                'Preparatoria Jaime Torres Bodet',
+                'UMSNH',
+            ]);
+    }
+
     public function test_clinical_inventory_page_exposes_confirmed_technical_depth(): void
     {
         $this->get(route('projects.show', 'cmg-almacen'))
@@ -48,6 +81,19 @@ class PortfolioNarrativeTest extends TestCase
             ->assertSee('Hospitalización ↔ Almacén')
             ->assertSee('Tokens HMAC-SHA256')
             ->assertSee('Prevención de replay');
+    }
+
+    public function test_proprietary_project_explains_repository_availability(): void
+    {
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSee('Software propietario · Repositorio no público');
+
+        $this->get(route('projects.show', 'sian-pretyre'))
+            ->assertOk()
+            ->assertSee('Proyecto empresarial desarrollado durante mi etapa en Setenal.')
+            ->assertSee('el código fuente y el repositorio no son públicos')
+            ->assertDontSee('Ver repositorio');
     }
 
     public function test_screenshot_component_is_ready_without_rendering_an_empty_gallery(): void

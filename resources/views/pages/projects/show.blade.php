@@ -48,6 +48,13 @@
                 </div>
             </header>
 
+            @if ($project['repository_note'] ?? null)
+                <aside class="mt-8 flex items-start gap-3 rounded-xl border border-white/10 bg-surface/60 px-5 py-4 text-sm leading-6 text-muted" aria-label="Disponibilidad del código fuente">
+                    <span class="mt-2 size-2 shrink-0 rounded-full bg-brand-light" aria-hidden="true"></span>
+                    <p>{{ $project['repository_note'] }}</p>
+                </aside>
+            @endif
+
             @if (count($project['metrics'] ?? []))
                 <dl class="mt-12 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                     @foreach ($project['metrics'] as $metric)
