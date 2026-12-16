@@ -1,6 +1,6 @@
 @php
     $technologyGroups = [
-        ['title' => 'Backend', 'items' => ['PHP', 'Laravel', 'Python', 'Django', 'REST APIs']],
+        ['title' => 'Backend', 'items' => ['PHP', 'Laravel', 'Ruby on Rails', 'Python', 'Django', 'REST APIs']],
         ['title' => 'Databases', 'items' => ['MySQL', 'PostgreSQL']],
         ['title' => 'DevOps', 'items' => ['Docker', 'Kubernetes', 'GitLab CI/CD']],
         ['title' => 'Infrastructure', 'items' => ['Linux', 'Kubernetes', 'Docker']],
@@ -15,11 +15,11 @@
                 Tecnologías
 
                 <x-slot:description>
-                    Herramientas agrupadas por el papel que cumplen dentro del ciclo de construcción y operación.
+                    Tecnologías que respaldan el diseño, integración, despliegue y operación de las soluciones.
                 </x-slot:description>
             </x-ui.section-heading>
 
-            <p class="font-mono text-sm text-subtle">12 tecnologías · 5 áreas</p>
+            <p class="font-mono text-sm text-subtle">13 tecnologías · 5 áreas</p>
         </div>
 
         <div class="mt-12 grid gap-5 md:grid-cols-2 xl:grid-cols-3">

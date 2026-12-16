@@ -42,30 +42,68 @@
                         >
                     @else
                         <div class="flex h-full items-center justify-center bg-[radial-gradient(circle_at_center,rgb(37_99_235_/_0.2),transparent_65%)]">
-                            <span class="font-mono text-sm tracking-[0.2em] text-subtle uppercase">Imagen pendiente</span>
+                            <span class="font-mono text-sm tracking-[0.2em] text-subtle uppercase">Capturas pendientes</span>
                         </div>
                     @endif
                 </div>
             </header>
 
-            <div class="mt-16 grid gap-6 lg:grid-cols-3">
-                <x-ui.card>
-                    <h2 class="text-sm font-medium text-accent">Problema</h2>
-                    <p class="mt-4 text-body">{{ $project['problem'] }}</p>
-                </x-ui.card>
+            @if ($project['repository_note'] ?? null)
+                <aside class="mt-8 flex items-start gap-3 rounded-xl border border-white/10 bg-surface/60 px-5 py-4 text-sm leading-6 text-muted" aria-label="Disponibilidad del código fuente">
+                    <span class="mt-2 size-2 shrink-0 rounded-full bg-brand-light" aria-hidden="true"></span>
+                    <p>{{ $project['repository_note'] }}</p>
+                </aside>
+            @endif
 
-                <x-ui.card>
-                    <h2 class="text-sm font-medium text-accent">Solución</h2>
-                    <p class="mt-4 text-body">{{ $project['solution'] }}</p>
-                </x-ui.card>
+            @if (count($project['metrics'] ?? []))
+                <dl class="mt-12 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                    @foreach ($project['metrics'] as $metric)
+                        <div class="surface-card">
+                            <dt class="text-sm leading-6 text-subtle">{{ $metric['label'] }}</dt>
+                            <dd class="mt-2 font-mono text-2xl font-semibold text-accent">{{ $metric['value'] }}</dd>
+                        </div>
+                    @endforeach
+                </dl>
+            @endif
 
-                <x-ui.card>
-                    <h2 class="text-sm font-medium text-accent">Arquitectura</h2>
-                    <p class="mt-4 text-body">{{ $project['architecture'] }}</p>
-                </x-ui.card>
-            </div>
+            <section class="mt-16" aria-labelledby="project-foundations-title">
+                <h2 id="project-foundations-title" class="sr-only">Problema, solución y arquitectura</h2>
+                <div class="grid gap-6 lg:grid-cols-3">
+                    <x-ui.card>
+                        <h3 class="text-sm font-medium text-accent">Problema</h3>
+                        <p class="mt-4 text-body">{{ $project['problem'] }}</p>
+                    </x-ui.card>
 
-            <div class="mt-6 grid gap-6 lg:grid-cols-2">
+                    <x-ui.card>
+                        <h3 class="text-sm font-medium text-accent">Solución</h3>
+                        <p class="mt-4 text-body">{{ $project['solution'] }}</p>
+                    </x-ui.card>
+
+                    <x-ui.card>
+                        <h3 class="text-sm font-medium text-accent">Arquitectura</h3>
+                        <p class="mt-4 text-body">{{ $project['architecture'] }}</p>
+                    </x-ui.card>
+                </div>
+            </section>
+
+            @if (count($project['highlights'] ?? []))
+                <section class="mt-16" aria-labelledby="technical-highlights-title">
+                    <x-ui.section-heading eyebrow="Profundidad técnica">
+                        <span id="technical-highlights-title">Decisiones y capacidades destacadas</span>
+                    </x-ui.section-heading>
+
+                    <div class="mt-8 grid gap-5 md:grid-cols-2">
+                        @foreach ($project['highlights'] as $highlight)
+                            <x-ui.card>
+                                <h3 class="text-xl font-semibold text-foreground">{{ $highlight['title'] }}</h3>
+                                <p class="mt-3 text-body">{{ $highlight['description'] }}</p>
+                            </x-ui.card>
+                        @endforeach
+                    </div>
+                </section>
+            @endif
+
+            <section class="mt-16 grid gap-6 lg:grid-cols-2" aria-label="Participación y resultados">
                 <x-ui.card>
                     <h2 class="text-2xl font-semibold text-foreground">Responsabilidades</h2>
                     <ul class="mt-5 grid gap-3 text-body">
@@ -89,13 +127,54 @@
                         @endforeach
                     </ul>
                 </x-ui.card>
-            </div>
+            </section>
+
+            @if ($project['integration'] ?? null)
+                <section class="mt-16" aria-labelledby="integration-title">
+                    <x-ui.section-heading eyebrow="Integración de sistemas">
+                        <span id="integration-title">{{ $project['integration']['title'] }}</span>
+
+                        <x-slot:description>{{ $project['integration']['description'] }}</x-slot:description>
+                    </x-ui.section-heading>
+
+                    <ol class="mt-8 flex flex-wrap items-center gap-2" aria-label="Flujo de integración">
+                        @foreach ($project['integration']['flow'] as $step)
+                            <li class="flex items-center gap-2">
+                                <span class="rounded-full border border-brand-light/30 bg-surface px-4 py-2 text-sm font-medium text-metal">{{ $step }}</span>
+                                @if (! $loop->last)
+                                    <span class="text-accent" aria-hidden="true">→</span>
+                                @endif
+                            </li>
+                        @endforeach
+                    </ol>
+
+                    <div class="mt-8 grid gap-5 md:grid-cols-2">
+                        @foreach ($project['integration']['details'] as $detail)
+                            <x-ui.card>
+                                <p class="text-body">{{ $detail }}</p>
+                            </x-ui.card>
+                        @endforeach
+                    </div>
+
+                    <div class="mt-6 rounded-card border border-brand-light/25 bg-surface/80 p-6">
+                        <h3 class="text-lg font-semibold text-foreground">Acceso delegado seguro</h3>
+                        <ul class="mt-4 flex flex-wrap gap-2" aria-label="Controles de seguridad de la integración">
+                            @foreach ($project['integration']['security'] as $control)
+                                <li class="tech-chip">{{ $control }}</li>
+                            @endforeach
+                        </ul>
+                    </div>
+                </section>
+            @endif
+
+            <x-ui.project-screenshots :screenshots="$project['screenshots'] ?? []" />
 
             @if ($project['source_url'])
                 <div class="mt-10">
-                    <x-ui.button href="{{ $project['source_url'] }}">
+                    <x-ui.button href="{{ $project['source_url'] }}" target="_blank" rel="noopener noreferrer">
                         Ver repositorio
                         <span aria-hidden="true">↗</span>
+                        <span class="sr-only"> (se abre en una pestaña nueva)</span>
                     </x-ui.button>
                 </div>
             @endif
